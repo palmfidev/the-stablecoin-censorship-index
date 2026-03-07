@@ -309,3 +309,19 @@ sequenceDiagram
 
     Note over F: Hash is now permanently available<br/>for proof verification against this block
 ```
+
+> **Operational Note — Timing Dependency**
+>
+> The L1Block precompile only exposes the *current* L1 block's hash. Once an L1
+> block ages past the ~256-block window, its hash is no longer available from the
+> precompile and can never be cached. This creates a critical timing dependency:
+>
+> 1. The relayer **must** call `storeCurrentL1BlockHash()` while the freeze's
+>    source block is still within the 256-block window (~51 minutes at 12 s/block).
+> 2. Only **after** the hash is cached can the relayer submit a proof referencing
+>    that block.
+>
+> To stay ahead, the relayer should run a **heartbeat** that proactively caches
+> L1 block hashes (e.g., every ~50 L1 blocks / ~10 minutes). This ensures hashes
+> are available well before any freeze proof needs them, and tolerates brief
+> relayer downtime without losing the caching window.
