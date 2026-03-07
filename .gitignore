@@ -1,0 +1,12 @@
+# Compiler output
+cache/
+out/
+
+# Dependencies (managed by forge)
+/lib/
+
+# Environment
+.env
+
+# OS
+.DS_Store
