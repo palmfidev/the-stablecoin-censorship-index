@@ -78,17 +78,17 @@ export function TokenBreakdown({ freezes }: TokenBreakdownProps) {
                 </div>
               </div>
 
-              {/* Freeze count — the star number */}
+              {/* Value frozen — the star number */}
               <div className="mb-3">
                 <div
                   className={`text-3xl font-mono font-semibold ${
                     count === 0 ? "text-zinc-600" : "text-red-400"
                   }`}
                 >
-                  {count === 0 ? "0" : count.toLocaleString()}
+                  {count === 0 ? "$0" : formatUSD(totalUSD)}
                 </div>
                 <div className="text-[11px] uppercase tracking-[0.15em] text-zinc-600 mt-0.5">
-                  {count === 1 ? "Freeze" : "Freezes"}
+                  Value Frozen
                 </div>
               </div>
 
@@ -106,14 +106,14 @@ export function TokenBreakdown({ freezes }: TokenBreakdownProps) {
               <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.15em] text-zinc-600">
-                    Value Frozen
+                    Freezes
                   </div>
                   <div
                     className={`text-sm font-mono ${
                       count === 0 ? "text-zinc-600" : "text-zinc-300"
                     }`}
                   >
-                    {count === 0 ? "$0" : formatUSD(totalUSD)}
+                    {count.toLocaleString()}
                   </div>
                 </div>
                 <div>
