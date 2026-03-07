@@ -273,8 +273,15 @@ contract FreezeRegistry {
         address expectedToken,
         address expectedFrozenAddress
     ) internal pure {
+        // EIP-2718: typed receipts have a type prefix byte (< 0x80) before the RLP payload.
+        // Legacy receipts start with an RLP list prefix (>= 0xc0).
+        uint256 rlpOffset = 0;
+        if (rlpReceipt.length > 0 && uint8(rlpReceipt[0]) < 0x80) {
+            rlpOffset = 1; // skip type byte
+        }
+
         // Decode receipt: [postStateOrStatus, cumulativeGasUsed, logsBloom, logs]
-        (RLPDecoder.Item memory receiptItem,) = rlpReceipt.decodeItem(0);
+        (RLPDecoder.Item memory receiptItem,) = rlpReceipt.decodeItem(rlpOffset);
         RLPDecoder.Item[] memory receiptFields = rlpReceipt.decodeList(
             receiptItem.dataOffset, receiptItem.dataLength
         );
