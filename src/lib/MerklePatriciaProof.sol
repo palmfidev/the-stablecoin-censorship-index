@@ -28,12 +28,11 @@ library MerklePatriciaProof {
     /// @param proof Array of RLP-encoded trie nodes from root to leaf.
     /// @param root The expected trie root (receiptsRoot from the block header).
     /// @return true if the proof is valid.
-    function verify(
-        bytes memory value,
-        bytes memory encodedPath,
-        bytes[] memory proof,
-        bytes32 root
-    ) internal pure returns (bool) {
+    function verify(bytes memory value, bytes memory encodedPath, bytes[] memory proof, bytes32 root)
+        internal
+        pure
+        returns (bool)
+    {
         if (proof.length == 0) revert EmptyProof();
 
         // Convert the key to nibbles for path traversal
@@ -78,9 +77,8 @@ library MerklePatriciaProof {
                 keyIndex += 1;
             } else if (nodeList.length == 2) {
                 // Extension or Leaf node
-                bytes memory nodePath = _toNibbles(
-                    RLPDecoder.slice(node, nodeList[0].dataOffset, nodeList[0].dataLength)
-                );
+                bytes memory nodePath =
+                    _toNibbles(RLPDecoder.slice(node, nodeList[0].dataOffset, nodeList[0].dataLength));
 
                 // First nibble of HP-encoded path contains flags:
                 // prefix 0 = extension, even number of nibbles remaining
@@ -111,9 +109,7 @@ library MerklePatriciaProof {
                     if (nextNode.dataLength == 32) {
                         expectedHash = RLPDecoder.toBytes32(node, nextNode);
                     } else {
-                        expectedHash = keccak256(
-                            RLPDecoder.slice(node, nextNode.dataOffset, nextNode.dataLength)
-                        );
+                        expectedHash = keccak256(RLPDecoder.slice(node, nextNode.dataOffset, nextNode.dataLength));
                     }
                 }
             } else {

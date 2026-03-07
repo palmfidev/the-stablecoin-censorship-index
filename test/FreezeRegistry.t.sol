@@ -72,8 +72,14 @@ contract FreezeRegistryTest is Test {
         assertEq(registry.totalFreezes(), 1);
 
         (
-            uint64 chain, address token, address frozen, uint256 amount,
-            uint256 blockNum, uint256 ts, bytes32 txHash, address submitter
+            uint64 chain,
+            address token,
+            address frozen,
+            uint256 amount,
+            uint256 blockNum,
+            uint256 ts,
+            bytes32 txHash,
+            address submitter
         ) = registry.freezes(0);
 
         assertEq(chain, SOURCE_CHAIN);
@@ -188,9 +194,7 @@ contract FreezeRegistryTest is Test {
 
         registry.batchSubmitHistorical(entries);
 
-        bytes32 expectedHash = keccak256(
-            abi.encodePacked(SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_TX_HASH)
-        );
+        bytes32 expectedHash = keccak256(abi.encodePacked(SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_TX_HASH));
 
         vm.expectRevert(abi.encodeWithSelector(FreezeRegistry.DuplicateFreeze.selector, expectedHash));
         registry.batchSubmitHistorical(entries);
@@ -278,9 +282,7 @@ contract FreezeRegistryTest is Test {
     }
 
     function test_recorded_mapping() public {
-        bytes32 freezeHash = keccak256(
-            abi.encodePacked(SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_TX_HASH)
-        );
+        bytes32 freezeHash = keccak256(abi.encodePacked(SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_TX_HASH));
 
         assertFalse(registry.recorded(freezeHash));
 
@@ -300,8 +302,7 @@ contract FreezeRegistryTest is Test {
 
         vm.expectRevert(abi.encodeWithSelector(FreezeRegistry.UnknownToken.selector, fakeToken));
         registry.submitFreeze(
-            SOURCE_CHAIN, fakeToken, FROZEN_ADDR, FREEZE_AMOUNT,
-            FREEZE_BLOCK, FREEZE_TIMESTAMP, FREEZE_TX_HASH, ""
+            SOURCE_CHAIN, fakeToken, FROZEN_ADDR, FREEZE_AMOUNT, FREEZE_BLOCK, FREEZE_TIMESTAMP, FREEZE_TX_HASH, ""
         );
     }
 
@@ -342,21 +343,20 @@ contract FreezeRegistryTest is Test {
         // 4. Freeze log validation (event signature, token address, frozen address)
         vm.prank(alice);
         registry.submitFreeze(
-            SOURCE_CHAIN,
-            USDC,
-            FROZEN_ADDR,
-            FREEZE_AMOUNT,
-            FREEZE_BLOCK,
-            FREEZE_TIMESTAMP,
-            FREEZE_TX_HASH,
-            proofData
+            SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_AMOUNT, FREEZE_BLOCK, FREEZE_TIMESTAMP, FREEZE_TX_HASH, proofData
         );
 
         // Verify the freeze was recorded
         assertEq(registry.totalFreezes(), 1);
         (
-            uint64 chain, address token, address frozen, uint256 amount,
-            uint256 blockNum, uint256 ts, bytes32 txHash, address submitter
+            uint64 chain,
+            address token,
+            address frozen,
+            uint256 amount,
+            uint256 blockNum,
+            uint256 ts,
+            bytes32 txHash,
+            address submitter
         ) = registry.freezes(0);
 
         assertEq(chain, SOURCE_CHAIN);
@@ -385,8 +385,7 @@ contract FreezeRegistryTest is Test {
         // Don't seed the block hash — should revert
         vm.expectRevert(FreezeRegistry.BlockHashNotAvailable.selector);
         registry.submitFreeze(
-            SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_AMOUNT,
-            FREEZE_BLOCK, FREEZE_TIMESTAMP, FREEZE_TX_HASH, proofData
+            SOURCE_CHAIN, USDC, FROZEN_ADDR, FREEZE_AMOUNT, FREEZE_BLOCK, FREEZE_TIMESTAMP, FREEZE_TX_HASH, proofData
         );
     }
 
@@ -410,8 +409,14 @@ contract FreezeRegistryTest is Test {
         // Submit with wrong frozen address — proof verifies but log validation fails
         vm.expectRevert(FreezeRegistry.FrozenAddressMismatch.selector);
         registry.submitFreeze(
-            SOURCE_CHAIN, USDC, address(0xdead), FREEZE_AMOUNT,
-            FREEZE_BLOCK, FREEZE_TIMESTAMP, FREEZE_TX_HASH, proofData
+            SOURCE_CHAIN,
+            USDC,
+            address(0xdead),
+            FREEZE_AMOUNT,
+            FREEZE_BLOCK,
+            FREEZE_TIMESTAMP,
+            FREEZE_TX_HASH,
+            proofData
         );
     }
 
@@ -421,14 +426,11 @@ contract FreezeRegistryTest is Test {
 
     uint256 private _entryCounter;
 
-    function _makeEntry(
-        address token,
-        address frozen,
-        uint256 amount,
-        uint256 blockNum,
-        uint256 ts,
-        bytes32 txHash
-    ) internal pure returns (FreezeRegistry.BackfillEntry memory) {
+    function _makeEntry(address token, address frozen, uint256 amount, uint256 blockNum, uint256 ts, bytes32 txHash)
+        internal
+        pure
+        returns (FreezeRegistry.BackfillEntry memory)
+    {
         return FreezeRegistry.BackfillEntry({
             sourceChain: SOURCE_CHAIN,
             token: token,

@@ -25,11 +25,7 @@ library RLPDecoder {
     /// @notice Decode the RLP item starting at `offset` within `data`.
     /// @return item The decoded item (data offset and length within `data`).
     /// @return consumed Total bytes consumed (prefix + data), so the next item starts at offset + consumed.
-    function decodeItem(bytes memory data, uint256 offset)
-        internal
-        pure
-        returns (Item memory item, uint256 consumed)
-    {
+    function decodeItem(bytes memory data, uint256 offset) internal pure returns (Item memory item, uint256 consumed) {
         if (offset >= data.length) revert InputTooShort();
 
         uint8 prefix = uint8(data[offset]);
@@ -72,11 +68,7 @@ library RLPDecoder {
 
     /// @notice Decode all items in an RLP list. The input should be positioned at the start
     ///         of the list's content (past the list prefix).
-    function decodeList(bytes memory data, uint256 offset, uint256 length)
-        internal
-        pure
-        returns (Item[] memory items)
-    {
+    function decodeList(bytes memory data, uint256 offset, uint256 length) internal pure returns (Item[] memory items) {
         // First pass: count items
         uint256 count = 0;
         uint256 cursor = offset;
@@ -102,11 +94,7 @@ library RLPDecoder {
     // ──────────────────────────────────────────────
 
     /// @notice Extract a slice of bytes from `data`.
-    function slice(bytes memory data, uint256 offset, uint256 length)
-        internal
-        pure
-        returns (bytes memory result)
-    {
+    function slice(bytes memory data, uint256 offset, uint256 length) internal pure returns (bytes memory result) {
         result = new bytes(length);
         for (uint256 i = 0; i < length; i++) {
             result[i] = data[offset + i];

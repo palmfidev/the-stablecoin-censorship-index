@@ -29,23 +29,23 @@ contract FreezeRegistry {
     // ──────────────────────────────────────────────
 
     struct FreezeRecord {
-        uint64 sourceChain;     // EIP-155 chain ID (1 = Ethereum, etc.)
-        address token;          // Token contract that issued the freeze (USDC or USDT)
-        address frozenAddress;  // The wallet that was frozen
-        uint256 amount;         // Token balance at time of freeze
-        uint256 blockNumber;    // Source chain block number
-        uint256 timestamp;      // Source chain block timestamp
-        bytes32 txHash;         // Source chain transaction hash
-        address submitter;      // Who submitted this record
+        uint64 sourceChain; // EIP-155 chain ID (1 = Ethereum, etc.)
+        address token; // Token contract that issued the freeze (USDC or USDT)
+        address frozenAddress; // The wallet that was frozen
+        uint256 amount; // Token balance at time of freeze
+        uint256 blockNumber; // Source chain block number
+        uint256 timestamp; // Source chain block timestamp
+        bytes32 txHash; // Source chain transaction hash
+        address submitter; // Who submitted this record
     }
 
     /// @notice Proof data submitted alongside a freeze record.
     struct FreezeProof {
-        bytes rlpBlockHeader;   // RLP-encoded L1 block header
-        bytes rlpReceipt;       // RLP-encoded transaction receipt
-        bytes[] proofNodes;     // MPT proof nodes (root → leaf)
-        bytes rlpTxIndex;       // RLP-encoded transaction index (key in receipts trie)
-        uint256 logIndex;       // Index of the freeze log within the receipt
+        bytes rlpBlockHeader; // RLP-encoded L1 block header
+        bytes rlpReceipt; // RLP-encoded transaction receipt
+        bytes[] proofNodes; // MPT proof nodes (root → leaf)
+        bytes rlpTxIndex; // RLP-encoded transaction index (key in receipts trie)
+        uint256 logIndex; // Index of the freeze log within the receipt
     }
 
     // ──────────────────────────────────────────────
@@ -202,11 +202,7 @@ contract FreezeRegistry {
     }
 
     /// @notice Retrieve a page of freeze records.
-    function getFreezes(uint256 offset, uint256 limit)
-        external
-        view
-        returns (FreezeRecord[] memory results)
-    {
+    function getFreezes(uint256 offset, uint256 limit) external view returns (FreezeRecord[] memory results) {
         uint256 total = freezes.length;
         if (offset >= total) return new FreezeRecord[](0);
 
@@ -241,12 +237,7 @@ contract FreezeRegistry {
         bytes32 receiptsRoot = _extractReceiptsRoot(proof.rlpBlockHeader);
 
         // 3. Verify the receipt exists in the receipts trie via MPT proof
-        bool valid = MerklePatriciaProof.verify(
-            proof.rlpReceipt,
-            proof.rlpTxIndex,
-            proof.proofNodes,
-            receiptsRoot
-        );
+        bool valid = MerklePatriciaProof.verify(proof.rlpReceipt, proof.rlpTxIndex, proof.proofNodes, receiptsRoot);
         if (!valid) revert InvalidReceiptProof();
 
         // 4. Extract and validate the freeze log from the receipt
@@ -257,9 +248,7 @@ contract FreezeRegistry {
     ///         The receiptsRoot is the 6th item (index 5) in the header list.
     function _extractReceiptsRoot(bytes memory rlpHeader) internal pure returns (bytes32) {
         (RLPDecoder.Item memory headerItem,) = rlpHeader.decodeItem(0);
-        RLPDecoder.Item[] memory headerFields = rlpHeader.decodeList(
-            headerItem.dataOffset, headerItem.dataLength
-        );
+        RLPDecoder.Item[] memory headerFields = rlpHeader.decodeList(headerItem.dataOffset, headerItem.dataLength);
 
         // Block header fields: parentHash, uncleHash, coinbase, stateRoot, txRoot, receiptsRoot, ...
         if (headerFields.length < 6) revert InvalidBlockHeader();
@@ -282,9 +271,7 @@ contract FreezeRegistry {
 
         // Decode receipt: [postStateOrStatus, cumulativeGasUsed, logsBloom, logs]
         (RLPDecoder.Item memory receiptItem,) = rlpReceipt.decodeItem(rlpOffset);
-        RLPDecoder.Item[] memory receiptFields = rlpReceipt.decodeList(
-            receiptItem.dataOffset, receiptItem.dataLength
-        );
+        RLPDecoder.Item[] memory receiptFields = rlpReceipt.decodeList(receiptItem.dataOffset, receiptItem.dataLength);
 
         // logs is the 4th field (index 3)
         RLPDecoder.Item memory logsItem = receiptFields[3];
@@ -299,9 +286,7 @@ contract FreezeRegistry {
         if (logAddress != expectedToken) revert TokenAddressMismatch();
 
         // Decode topics list
-        RLPDecoder.Item[] memory topics = rlpReceipt.decodeList(
-            logFields[1].dataOffset, logFields[1].dataLength
-        );
+        RLPDecoder.Item[] memory topics = rlpReceipt.decodeList(logFields[1].dataOffset, logFields[1].dataLength);
 
         // topic0 = event signature
         bytes32 eventSig = RLPDecoder.toBytes32(rlpReceipt, topics[0]);
@@ -350,19 +335,19 @@ contract FreezeRegistry {
         recorded[freezeHash] = true;
 
         uint256 id = freezes.length;
-        freezes.push(FreezeRecord({
-            sourceChain: sourceChain,
-            token: token,
-            frozenAddress: frozenAddress,
-            amount: amount,
-            blockNumber: blockNumber,
-            timestamp: timestamp,
-            txHash: txHash,
-            submitter: msg.sender
-        }));
-
-        emit FreezeRecorded(
-            id, sourceChain, frozenAddress, token, amount, blockNumber, timestamp, txHash, msg.sender
+        freezes.push(
+            FreezeRecord({
+                sourceChain: sourceChain,
+                token: token,
+                frozenAddress: frozenAddress,
+                amount: amount,
+                blockNumber: blockNumber,
+                timestamp: timestamp,
+                txHash: txHash,
+                submitter: msg.sender
+            })
         );
+
+        emit FreezeRecorded(id, sourceChain, frozenAddress, token, amount, blockNumber, timestamp, txHash, msg.sender);
     }
 }
