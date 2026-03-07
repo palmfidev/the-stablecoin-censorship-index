@@ -225,7 +225,7 @@ contract FreezeRegistry {
     // ──────────────────────────────────────────────
 
     function _verifyProof(
-        uint64 sourceChain,
+        uint64, /* sourceChain */
         address token,
         address frozenAddress,
         uint256 blockNumber,
