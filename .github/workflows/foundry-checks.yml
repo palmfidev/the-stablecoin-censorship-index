@@ -1,0 +1,48 @@
+name: Foundry Checks
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FOUNDRY_PROFILE: default
+
+jobs:
+  checks:
+    name: "${{ matrix.name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Forge Fmt
+            command: forge fmt --check
+          - name: Forge Build
+            command: forge build --sizes
+          - name: Forge Tests
+            command: forge test -vvv
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install forge dependencies
+        run: |
+          if [ -d lib/forge-std ]; then
+            echo "forge-std already present"
+          else
+            forge install --no-git foundry-rs/forge-std
+          fi
+
+      - name: Run ${{ matrix.name }}
+        run: ${{ matrix.command }}
