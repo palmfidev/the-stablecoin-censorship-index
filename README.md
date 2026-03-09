@@ -71,6 +71,17 @@ Full architecture documentation — C4 model, data flow diagrams, and sequence d
 ### Prerequisites
 
 - [Foundry](https://book.getfoundry.sh/getting-started/installation)
+- Git
+
+### Quickstart
+
+```bash
+git clone <repo-url>
+cd stablecoin-censorship-index
+forge install --no-git foundry-rs/forge-std
+forge build
+forge test
+```
 
 ### Build
 
@@ -95,6 +106,30 @@ forge test --gas-report
 ```bash
 forge script script/Deploy.s.sol --rpc-url <BASE_RPC_URL> --broadcast
 ```
+
+### Environment Variables
+
+The deploy script reads from the shell environment. Export these before deployment:
+
+- `BASE_RPC_URL` - Base RPC endpoint URL
+- `PRIVATE_KEY` - Deployer private key used by `forge script`
+
+Example:
+
+```bash
+export BASE_RPC_URL="https://mainnet.base.org"
+export PRIVATE_KEY="0x..."
+```
+
+### Continuous Integration
+
+CI runs on every push to `main`, every pull request, and manual dispatch:
+
+- `forge fmt --check`
+- `forge build --sizes`
+- `forge test -vvv`
+
+The workflow is split into a small entry workflow and a reusable Foundry checks workflow under `.github/workflows` to keep maintenance low and execution logic centralized.
 
 ## Design Principles
 

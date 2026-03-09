@@ -288,9 +288,15 @@ contract FreezeRegistry {
         // Decode topics list
         RLPDecoder.Item[] memory topics = rlpReceipt.decodeList(logFields[1].dataOffset, logFields[1].dataLength);
 
-        // topic0 = event signature
+        // topic0 = event signature — pin each signature to the correct token
         bytes32 eventSig = RLPDecoder.toBytes32(rlpReceipt, topics[0]);
-        if (eventSig != USDC_BLACKLISTED_SIG && eventSig != USDT_ADDED_BLACKLIST_SIG) {
+        if (expectedToken == 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48) {
+            // USDC must use Blacklisted(address)
+            if (eventSig != USDC_BLACKLISTED_SIG) revert UnknownFreezeEventSignature();
+        } else if (expectedToken == 0xdAC17F958D2ee523a2206206994597C13D831ec7) {
+            // USDT must use AddedBlackList(address)
+            if (eventSig != USDT_ADDED_BLACKLIST_SIG) revert UnknownFreezeEventSignature();
+        } else {
             revert UnknownFreezeEventSignature();
         }
 
